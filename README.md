@@ -14,12 +14,38 @@ it touches hardware. Built on MuJoCo (the industry-standard physics engine).
 
 ## Run it
 ```bash
-pip install mujoco imageio matplotlib numpy
-# headless rendering needs OSMesa:  apt-get install -y libosmesa6
+python3 -m venv .venv && source .venv/bin/activate
+pip install mujoco imageio matplotlib numpy pillow
 python3 reacher.py        # sanity: nominal reach succeeds
-python3 eval.py           # builds the robustness heatmap
+python3 eval.py           # builds the robustness map
 python3 render_demo.py    # builds the sim-vs-real gif
 ```
+
+### Linux / WSL graphics setup
+MuJoCo needs an OpenGL backend to import. The scripts auto-pick one by OS:
+- **macOS** → `glfw`
+- **Linux / WSL** → `egl` (headless-friendly)
+
+If import fails with `glGetError` / OSMesa errors, install Mesa libs and retry:
+
+```bash
+# WSL / Ubuntu — try EGL first (default on Linux)
+sudo apt-get update
+sudo apt-get install -y libegl1-mesa libgl1-mesa-glx libglew-dev
+
+# if EGL still fails, try GLFW (works on WSL2 with WSLg / a display)
+export MUJOCO_GL=glfw
+python3 reacher.py
+
+# last resort: software OSMesa (needs extra packages)
+sudo apt-get install -y libosmesa6 libosmesa6-dev
+export MUJOCO_GL=osmesa
+export PYOPENGL_PLATFORM=osmesa
+python3 reacher.py
+```
+
+You can always override the backend: `export MUJOCO_GL=egl` (or `glfw` / `osmesa`).
+`reacher.py` and `eval.py` do not need a display; `render_demo.py` does need a working backend to write the GIF.
 
 ## The three "sim-to-real gap" knobs (in run_episode)
 - `latency_steps`  : control/comms delay. The killer here — a policy tuned at 0ms

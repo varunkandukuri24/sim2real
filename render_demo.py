@@ -1,8 +1,12 @@
 import os, sys
-if sys.platform == "darwin":
-    os.environ.setdefault("MUJOCO_GL", "glfw")
-else:
-    os.environ.setdefault("MUJOCO_GL", "osmesa")
+if not os.environ.get("MUJOCO_GL"):
+    if sys.platform == "darwin":
+        os.environ["MUJOCO_GL"] = "glfw"
+    elif sys.platform.startswith("linux"):
+        os.environ["MUJOCO_GL"] = "egl"
+    else:
+        os.environ["MUJOCO_GL"] = "osmesa"
+if os.environ.get("MUJOCO_GL") == "osmesa":
     os.environ.setdefault("PYOPENGL_PLATFORM", "osmesa")
 import numpy as np, mujoco, imageio
 from PIL import Image, ImageDraw

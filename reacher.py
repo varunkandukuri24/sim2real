@@ -14,10 +14,14 @@ The controller here is operational-space PD via the Jacobian transpose:
 This is a real, widely-used manipulation control scheme -- good to know the name.
 """
 import os, sys
-if sys.platform == "darwin":
-    os.environ.setdefault("MUJOCO_GL", "glfw")
-else:
-    os.environ.setdefault("MUJOCO_GL", "osmesa")
+if not os.environ.get("MUJOCO_GL"):
+    if sys.platform == "darwin":
+        os.environ["MUJOCO_GL"] = "glfw"
+    elif sys.platform.startswith("linux"):
+        os.environ["MUJOCO_GL"] = "egl"   # WSL/Linux headless; see README if this fails
+    else:
+        os.environ["MUJOCO_GL"] = "osmesa"
+if os.environ.get("MUJOCO_GL") == "osmesa":
     os.environ.setdefault("PYOPENGL_PLATFORM", "osmesa")
 
 import numpy as np
